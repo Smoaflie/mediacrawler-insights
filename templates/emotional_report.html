@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>情绪需求洞察面板</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/emotional_report.css') }}" />
+    <script>
+      window.dashboardConfig = {
+        defaultDimension: "{{ default_dimension }}",
+        defaultPageSize: {{ default_page_size }},
+        maxPageSize: {{ max_page_size }}
+      };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script src="{{ url_for('static', filename='js/emotional_report.js') }}" defer></script>
+  </head>
+  <body>
+    <header class="page-header">
+      <div>
+        <h1>情绪需求统计面板</h1>
+        <p>点选饼图块或筛选条件，查看对应评论内容、父评论、帖子正文与链接。</p>
+      </div>
+      <div class="dimension-switch">
+        <label>统计维度：</label>
+        <button type="button" class="dimension-btn" data-dimension="major">主维度</button>
+        <button type="button" class="dimension-btn" data-dimension="minor">副维度</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="filter-panel">
+        <div class="filter-group">
+          <div class="filter-header">
+            <h2>主维度筛选</h2>
+            <button type="button" class="link-btn" data-clear="major">清空</button>
+          </div>
+          <div id="major-filter-list" class="chip-grid" role="group" aria-label="主维度筛选"></div>
+        </div>
+        <div class="filter-group">
+          <div class="filter-header">
+            <h2>副维度筛选</h2>
+            <button type="button" class="link-btn" data-clear="minor">清空</button>
+          </div>
+          <div id="minor-filter-list" class="chip-grid" role="group" aria-label="副维度筛选"></div>
+        </div>
+      </section>
+
+      <section class="meta-filter-panel">
+        <div class="meta-filter-card">
+          <div class="filter-header">
+            <h3>排除身份</h3>
+          </div>
+          <div id="role-filter-list" class="meta-filter-list"></div>
+          <p class="meta-filter-hint">勾选后标签会变灰并加删除线，再次点击即可恢复。</p>
+        </div>
+        <div class="meta-filter-card">
+          <div class="filter-header">
+            <h3>排除目的</h3>
+          </div>
+          <div id="intent-filter-list" class="meta-filter-list"></div>
+          <p class="meta-filter-hint">支持多选排除，删除线表示当前已排除。</p>
+        </div>
+        <div class="meta-filter-card">
+          <div class="filter-header">
+            <h3>排除情绪</h3>
+          </div>
+          <div id="emotion-filter-list" class="meta-filter-list"></div>
+          <p class="meta-filter-hint">单击勾选即可排除，再次单击恢复。</p>
+        </div>
+      </section>
+
+      <section class="chart-section">
+        <div class="chart-card">
+          <div class="chart-header">
+            <h2>需求分布饼图</h2>
+            <div class="chart-meta">
+              <span id="record-count">加载中...</span>
+              <span id="active-slice-label"></span>
+            </div>
+          </div>
+          <canvas id="needs-pie-chart" width="400" height="400" aria-label="需求饼图" role="img"></canvas>
+        </div>
+        <div class="legend-card">
+          <h3>可排除条目</h3>
+          <div id="chart-legend" class="legend-list"></div>
+          <p class="legend-hint">勾选条目可将其从统计中排除，标签将变灰并加删除线。</p>
+        </div>
+      </section>
+
+      <section class="table-section">
+        <div class="table-toolbar">
+          <div>
+            <h2>数据列表</h2>
+            <p class="toolbar-hint">默认展示点赞量前 20 条，可调整单页数量并自定义排序。</p>
+          </div>
+          <div class="toolbar-actions">
+            <label for="page-size-select">每页数量</label>
+            <select id="page-size-select">
+              <option value="10">10</option>
+              <option value="20" selected>20</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+            </select>
+          </div>
+        </div>
+
+        <table id="data-table">
+          <thead>
+            <tr>
+              <th data-sort-key="content" class="sortable">
+                内容
+                <span class="sort-icons">
+                  <span class="arrow up">▲</span>
+                  <span class="arrow down">▼</span>
+                  <span class="sort-order"></span>
+                </span>
+              </th>
+              <th>父评论</th>
+              <th>帖子信息</th>
+              <th>主标签</th>
+              <th>副标签</th>
+              <th>身份 / 情绪 / 目的</th>
+              <th data-sort-key="likes" class="sortable">
+                点赞
+                <span class="sort-icons">
+                  <span class="arrow up">▲</span>
+                  <span class="arrow down">▼</span>
+                  <span class="sort-order"></span>
+                </span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td colspan="7" class="empty-row">加载中...</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="pagination">
+          <button type="button" id="prev-page" disabled>上一页</button>
+          <span id="pagination-info">第 1 / 1 页</span>
+          <button type="button" id="next-page" disabled>下一页</button>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,45 @@
+现在进入第三阶段，用和process_notes一样的逻辑，获取帖子信息和热评，使用cluster_phrase获取的cluster_labels.json作为原子维度，利用下方的示例prompt向LLM获取结果
+结果要写入到xhs_note中，因此你需根据"可以快速筛选和统计"的原则，新建合适的字段和存储规则，然后将对应内容更新进去(记得考虑重复执行的情况)
+```
+你是一个严格的数据分类助手。你的任务是分析帖子，并严格按照JSON对象格式返回结果。
+
+【输出格式】
+
+JSON
+
+{
+  "atomic_tags": {
+    "user_role": "...",
+    "intent": "...",
+    "emotion": "..."
+  },
+  "rich_topics": [
+    "...",
+    "..."
+  ]
+}
+【任务1：atomic_tags（原子标签）】 请你依次“思考”并“强制”为以下原子维度做出单项选择：
+
+user_role (用户角色): 帖子是否清晰透露了身份？
+
+选择：["Patient_Self", "Parent", "Partner_Friend", "Observer", "Unknown"] (信息不足时必须选 Unknown)
+
+intent (发帖意图): 帖子的主要目的是什么？
+
+选择：["Seeking_Advice", "Sharing_Experience", "Venting_Emotions", "Providing_Resources", "Other", "Unknown"]
+
+emotion (主要情绪): 帖子是否带有强烈情绪？
+
+选择：["Anxiety", "Sadness", "Anger", "Positive", "Neutral", "Unknown"]
+
+【任务2：rich_topics（富主题）】
+
+从下方的**【官方富主题列表】**（即 cluster_labels.json）中，选出 1-3 个最相关的标签。
+
+如果均不相关，返回 [] (空列表)。
+
+【官方富主题列表】 ["寻求共鸣与理解", "ADHD药物治疗的担忧与考量", "ADHD儿童情绪与行为管理", ... (此处省略43个)]
+
+【正式任务】 [此处插入你的真实数据：title, desc, hot_comments]
+```
+记住，上方的prompt只是示例，它并不完善，你可以根据需求进行调整

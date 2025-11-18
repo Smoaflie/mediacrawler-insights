@@ -1,0 +1,46 @@
+现在生成一个独立的脚本，在media_crawler中新建个xhs_user_info的表，用于根据用户user_id获取其信息
+
+逻辑是从xhs_note和xhs_note_comment中寻找不曾被记录过的user_id，然后通过访问 https://www.xiaohongshu.com/user/profile/{user_id} (GET)获取数据
+
+get请求获取的是一个html页面，我已经写好了一个从该页面中获取基本信息的脚本
+```
+import re
+import json
+
+# 读取HTML文件
+with open("Untitled-.html", "r", encoding="utf-8") as f:
+    html = f.read()
+
+# 使用正则匹配关键信息
+data = {}
+
+# 匹配小红书号
+match_redid = re.search(r'"redId":"(.*?)"', html)
+if match_redid:
+    data["小红书号"] = match_redid.group(1)
+
+# 匹配昵称
+match_name = re.search(r'"nickname":"(.*?)"', html)
+if match_name:
+    data["用户名"] = match_name.group(1)
+
+# 匹配性别
+match_gender = re.search(r'"gender":(\d+)', html)
+if match_gender:
+    data["性别"] = int(match_gender.group(1))
+
+# 匹配IP属地
+match_ip = re.search(r'"ipLocation":"(.*?)"', html)
+if match_ip:
+    data["IP属地"] = match_ip.group(1)
+
+# 匹配地址（用户标签部分）
+match_addr = re.search(r'"name":"(江苏南京)"', html)
+if match_addr:
+    data["地址"] = match_addr.group(1)
+
+# 输出为格式化 JSON（带中文）
+print(json.dumps(data, ensure_ascii=False, indent=4))
+
+```
+现在你要做的就是将数据库中所有的user_id对应的用户信息，存储到xhs_user_info表中

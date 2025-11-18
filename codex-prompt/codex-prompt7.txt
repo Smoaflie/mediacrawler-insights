@@ -1,0 +1,204 @@
+现在开始重构emotional_pipeline.py
+
+去除micro和micro_cluster，classify的分组依据改为以下预设的内容:
+
+"""
+🧠 认知与执行功能 (Cognition & Executive Function)
+专注力 (Attention)
+
+记忆力 (Memory)
+
+拖延 (Procrastination)
+
+任务启动 (Task Initiation)
+
+任务执行 (Task Execution)
+
+任务分解 (Task Decomposition)
+
+时间管理 (Time Management)
+
+冲动控制 (Impulse Control)
+
+信息处理 (Information Processing)
+
+信息过载 (Information Overload)
+
+思维模式 (Thinking Patterns)
+
+思维跳跃 (Racing/Jumping Thoughts)
+
+思维整理 (Thought Organization)
+
+❤️ 情感与自我认知 (Emotion & Self-Perception)
+自我认知 (Self-Perception)
+
+自我认同 (Self-Identity)
+
+自我接纳 (Self-Acceptance)
+
+自我价值 (Self-Worth)
+
+自我怀疑 (Self-Doubt)
+
+自我批评 (Self-Criticism)
+
+成就感 (Sense of Achievement)
+
+情绪管理 (Emotional Regulation)
+
+情绪表达 (Emotional Expression)
+
+压力感知 (Stress Perception)
+
+焦虑感 (Anxiety)
+
+挫败感 (Frustration)
+
+矛盾心理 (Ambivalence)
+
+过往反思 (Reflection on Past)
+
+🫂 社交与人际关系 (Social & Interpersonal)
+寻求理解 (Need for Understanding)
+
+寻求共鸣 (Need for Empathy)
+
+寻求接纳 (Need for Acceptance)
+
+寻求肯定 (Need for Validation)
+
+寻求归属感 (Need for Belonging)
+
+寻求支持 (Need for Support)
+
+反感标签化 (Aversion to Labeling)
+
+反感刻板印象 (Aversion to Stereotypes)
+
+社交孤独感 (Social Loneliness)
+
+人际误解 (Interpersonal Misunderstanding)
+
+家庭关系 (Family Relationships)
+
+有效沟通 (Effective Communication)
+
+🩺 诊断与干预 (Diagnosis & Intervention)
+诊断过程 (Diagnosis Process)
+
+诊断焦虑 (Diagnosis Anxiety)
+
+诊断确认 (Diagnosis Confirmation)
+
+诊断后感受 (Post-Diagnosis Feelings)
+
+药物治疗 (Medication Treatment)
+
+药物副作用 (Medication Side Effects)
+
+药物效果 (Medication Efficacy)
+
+治疗方案 (Treatment Plans)
+
+干预效果 (Intervention Effectiveness)
+
+症状管理 (Symptom Management)
+
+🏫 学习与教育 (Learning & Education)
+学习困难 (Learning Difficulties)
+
+学习焦虑 (Learning Anxiety)
+
+学业压力 (Academic Pressure)
+
+教育体系 (Education System)
+
+阅读困难 (Reading Difficulties)
+
+阅读偏好 (Reading Preferences)
+
+学习方法 (Study Methods)
+
+学习环境 (Learning Environment)
+
+结构化学习 (Structured Learning)
+
+个性化教育 (Personalized Education)
+
+教师支持 (Teacher Support)
+
+👨‍👩‍👧 育儿与家庭 (Parenting & Family)
+育儿策略 (Parenting Strategies)
+
+育儿焦虑 (Parenting Anxiety)
+
+育儿支持 (Parenting Support)
+
+孩子学业 (Child's Academics)
+
+孩子情绪 (Child's Emotional Health)
+
+孩子兴趣 (Child's Interests)
+
+理解孩子 (Understanding the Child)
+
+儿童教育 (Child Education)
+
+🌿 生活与健康 (Life & Well-being)
+职业规划 (Career Planning)
+
+经济担忧 (Economic Anxiety)
+
+饮食健康 (Diet and Health)
+
+进食问题 (Eating Issues)
+
+睡眠质量 (Sleep Quality)
+
+失眠 (Insomnia)
+
+运动健康 (Exercise and Health)
+
+身体协调 (Motor Skills)
+
+感官体验 (Sensory Experience)
+
+生活规律 (Routine)
+
+家务管理 (Household Chores)
+
+收纳整理 (Organization/Tidiness)
+
+内容偏好 (Content Preferences)
+
+探索新知 (Knowledge Exploration)
+
+生育观念 (Views on Childbearing)
+
+💡 特质与认知 (Traits & Awareness)
+ADHD 认知 (ADHD Awareness)
+
+ADHD 成因 (ADHD Etiology)
+
+ADHD 症状 (ADHD Symptoms)
+
+ADHD 管理 (ADHD Management)
+
+ADHD 症状区分 (Symptom Differentiation)
+
+多动 (Hyperactivity)
+
+天赋与潜能 (Talent & Potential)
+
+创造力 (Creativity)
+"""
+
+同时还要修改classify的逻辑，现在对一条记录要让LLM分析二至多次
+
+第一是通过llm划分其大类，返回涉及到的"大主题"列表 比如 ["特质与认知", "生活与健康"]
+
+第二步是调用llm_analyse通过格式化后的L2_PROMPT_TEMPLATE，遍历第一步中划分出来的大类内容，将其中对应的小类作为labels_list进行贴标签。
+
+而xhs_note_comment里的字段应该包含大类、小类、发帖意图、主要情绪
+

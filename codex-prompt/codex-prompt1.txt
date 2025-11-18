@@ -1,0 +1,38 @@
+帮我生成一个python项目，要求是使用给定的PROMPT(存储在prompt.py文件,待分析内容通过{data}占位符format加入)，从数据库中提取内容，交付给LLM模型分析(LLM模型的参数由config.py文件配置)
+
+1. 使用mysql数据库，连接信息存储在.env文件
+
+2. 目标数据库名为`media_crawler`,需要获取内容的表为xhs_note和xhs_note_comment
+此处列出关键字段
+> DESCRIBE xhs_note;
+```
+(('id', 'int(11)', 'NO', 'PRI', None, 'auto_increment'),
+ ('note_id', 'varchar(255)', 'YES', 'MUL', None, ''),
+ ('type', 'text', 'YES', '', None, ''),
+ ('title', 'text', 'YES', '', None, ''),
+ ('desc', 'text', 'YES', '', None, ''),
+ ('tag_list', 'text', 'YES', '', None, ''))
+ ```
+ > DESCRIBE xhs_note_comment;
+ ```
+ (('id', 'int(11)', 'NO', 'PRI', None, 'auto_increment'),
+ ('comment_id', 'varchar(255)', 'YES', 'MUL', None, ''),
+ ('note_id', 'varchar(255)', 'YES', '', None, ''),
+ ('content', 'text', 'YES', '', None, ''),
+ ('parent_comment_id', 'varchar(255)', 'YES', '', None, ''),
+ ('like_count', 'text', 'YES', '', None, ''))
+ ```
+
+ 3. (注意多次运行程序的场景)给xhs_note添加text类型字段，用于存储经LLM分析后的信息，初始值为NULL
+
+ 4. 提取xhs_note中记录的type,title,desc,tag_list，存储为字典
+ 并基于note_id去搜索xhs_note_comment表中的根评论(note_id=xhs_note.note_id and parent_comment_id='0'),取其中like_count值最高的不超过十条评论
+ 对于存在子评论的根评论，取其中不超过十条的子评论(sub_comment.parent_comment_id=comment_id)
+ 提取到的评论数据一并加入字典内
+
+ 5. 格式化字典，加入PROMPT中，发送给LLM进行分析。要求结果以JSON格式输出
+
+ 6. 将得到的JSON结果解析后存入表xhs_note新建的字段内
+
+ 7. 按4-6步骤循环处理xhs_note的记录，并显示处理进度
+ 附加要求：必须考虑程序因各种原因意外崩溃的情况，做好断点续传，处理后的记录不二次处理等情况处理 
